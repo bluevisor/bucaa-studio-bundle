@@ -7,7 +7,9 @@
 set -o pipefail
 setopt null_glob
 work=$(cd ${1:?work dir} && pwd); date=${2:?date}; shift 2
-parts=(${@:-mac linux haiku})
+# Not (${@:-mac linux haiku}): zsh keeps that default as one word, so no part
+# matched and a run with no parts built nothing and still exited 0.
+parts=($@); (( $#parts )) || parts=(mac linux haiku)
 tools=${0:A:h}
 id="Developer ID Application: Zheng Zheng (CKGXYS3R8N)"
 out=$work/bundles; mkdir -p $out
