@@ -16,7 +16,7 @@ name=bucaa-studio-$date
 if (( ${parts[(I)mac]} )); then
 	stage=$work/bstage/mac; rm -rf $stage; mkdir -p $stage
 	x=$work/mac/x
-	for app in /Applications/Mindmap.app $work/mac/stage/temino/Temino.app $x/kigo-macos/Kigo.app \
+	for app in "/Applications/Brain Atlas.app" $work/mac/stage/temino/Temino.app $x/kigo-macos/Kigo.app \
 		$x/iSay/iSay.app "$x/SaddleIsland/Saddle Island.app" $x/Portal/Portal.app; do
 		ditto "$app" "$stage/${app:t}" || exit 1
 	done
@@ -28,7 +28,7 @@ if (( ${parts[(I)mac]} )); then
 Bucaa Studio apps, $date
 
 Drag the apps you want to Applications:
-  Mindmap, Temino, Kigo, Saddle Island, Portal (Apple silicon only) and iSay.
+  Brain Atlas, Temino, Kigo, Saddle Island, Portal (Apple silicon only) and iSay.
   iSay comes in two builds: iSay.app here for Apple silicon, and the one in
   "For Intel Macs" for an Intel Mac.
 
@@ -54,22 +54,22 @@ if (( ${parts[(I)linux]} )); then
 		deb=$([ $cpu = arm64 ] && echo arm64 || echo amd64)
 		rpm=$([ $cpu = arm64 ] && echo aarch64 || echo x86_64)
 		d=$work/bstage/$name-linux-$cpu; rm -rf $d; mkdir -p $d/deb $d/rpm $d/flatpak
-		cp $work/upload/mindmap/mindmap_*_$deb.deb $work/linux/out/*_$deb.deb $work/linux/out/*_all.deb \
+		cp $work/upload/brainatlas/brainatlas_*_$deb.deb $work/linux/out/*_$deb.deb $work/linux/out/*_all.deb \
 			$work/in/*haiku-pinyin*_{$deb,all}.deb $d/deb/ || exit 1
-		cp $work/upload/mindmap/mindmap-*.$rpm.rpm $work/linux/out/*.{$rpm,noarch}.rpm \
+		cp $work/upload/brainatlas/brainatlas-*.$rpm.rpm $work/linux/out/*.{$rpm,noarch}.rpm \
 			$work/hp-rpm/{haiku-pinyin-data,ibus-haiku-pinyin,fcitx5-haiku-pinyin}-0*.{$rpm,noarch}.rpm $d/rpm/ 2>/dev/null
 		ls $d/rpm/*haiku-pinyin-data* >/dev/null || exit 1
-		cp $work/upload/mindmap/mindmap-*-linux-$cpu.flatpak $d/flatpak/ || exit 1
+		cp $work/upload/brainatlas/brainatlas-*-linux-$cpu.flatpak $d/flatpak/ || exit 1
 		install -m 755 $tools/linux-install.sh $d/install.sh
 		cat > $d/README.txt <<EOF
 Bucaa Studio apps for Linux ($cpu), $date:
-Mindmap, Temino, Kigo, Haiku Code and Haiku Pinyin.
+Brain Atlas, Temino, Kigo, Haiku Code and Haiku Pinyin.
 
 Install them all:   ./install.sh
-Or only some:       ./install.sh mindmap temino
+Or only some:       ./install.sh brainatlas temino
 
 Ubuntu, Debian and Mint get the .deb packages in deb/, Fedora the .rpm
-packages in rpm/. Mindmap needs GTK 4.14 (Ubuntu 24.04, Debian 13, Fedora 41
+packages in rpm/. Brain Atlas needs GTK 4.14 (Ubuntu 24.04, Debian 13, Fedora 41
 or later); on an older system with Flatpak, install.sh installs the Flatpak
 in flatpak/ instead. More at https://www.bucaastudio.com
 EOF
@@ -85,7 +85,7 @@ if (( ${parts[(I)haiku]} )); then
 		install -m 755 $tools/haiku-install.sh $d/install.sh
 		cat > $d/ReadMe.txt <<EOF
 Bucaa Studio apps for Haiku ($cpu), $date:
-Mindmap, Temino, Kigo, Haiku Code and Haiku Pinyin.
+Brain Atlas, Temino, Kigo, Haiku Code and Haiku Pinyin.
 
 Install them all: open Terminal here and run  sh install.sh
 Or copy the .hpkg files you want to ~/config/packages.

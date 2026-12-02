@@ -5,7 +5,7 @@
 # <work dir>/linux/ holds the release tarballs (see README.md); packages land in
 # <work dir>/linux/out/, then each one is installed into clean Ubuntu 24.04,
 # Debian 13 and Fedora 41 containers and its binary checked for missing
-# libraries. Mindmap and Haiku Pinyin build their own (mindmap/linux/packages.sh,
+# libraries. Brain Atlas and Haiku Pinyin build their own (mindmap/linux/packages.sh,
 # haiku-pinyin/linux/deb.sh + rpm.sh).
 set -e
 work=$(cd "${1:?work dir}" && pwd)

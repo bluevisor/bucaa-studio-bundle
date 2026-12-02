@@ -1,12 +1,13 @@
 #!/bin/sh
 # Installs the apps in this bundle with your system's package manager.
 #   ./install.sh                     every app
-#   ./install.sh mindmap temino      only these: mindmap temino kigo haikucode haiku-pinyin
+#   ./install.sh brainatlas temino   only these: brainatlas temino kigo haikucode haiku-pinyin
+#                                    (mindmap = brainatlas, its name before 1.1)
 # Ubuntu, Debian and Mint get the .deb packages (deb/), Fedora the .rpm ones
 # (rpm/). Asks for your password through sudo.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
-apps=${*:-mindmap temino kigo haikucode haiku-pinyin}
+apps=$(echo "${*:-brainatlas temino kigo haikucode haiku-pinyin}" | sed -E 's/(^| )mindmap( |$)/\1brainatlas\2/g')
 sudo=
 [ "$(id -u)" = 0 ] || sudo=sudo
 
@@ -48,13 +49,13 @@ for app in $apps; do
 	fi
 	if [ $? = 0 ]; then
 		done_apps="$done_apps $app"
-	elif [ "$app" = mindmap ] && command -v flatpak >/dev/null 2>&1; then
-		# Older systems (Ubuntu 22.04) lack the GTK 4.14 Mindmap needs; the
+	elif [ "$app" = brainatlas ] && command -v flatpak >/dev/null 2>&1; then
+		# Older systems (Ubuntu 22.04) lack the GTK 4.14 Brain Atlas needs; the
 		# Flatpak brings its own.
-		echo ">> mindmap: your GTK is too old for the package; installing the Flatpak instead"
+		echo ">> brainatlas: your GTK is too old for the package; installing the Flatpak instead"
 		flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo &&
-			flatpak install --user -y "$here"/flatpak/mindmap-*.flatpak &&
-			done_apps="$done_apps mindmap(flatpak)" || failed="$failed mindmap"
+			flatpak install --user -y "$here"/flatpak/brainatlas-*.flatpak &&
+			done_apps="$done_apps brainatlas(flatpak)" || failed="$failed brainatlas"
 	else
 		failed="$failed $app"
 	fi
@@ -67,8 +68,8 @@ case " $done_apps " in *" haiku-pinyin "*)
 esac
 if [ -n "$failed" ]; then
 	echo "Not installed:$failed" >&2
-	case " $failed " in *" mindmap "*)
-		echo "Mindmap needs GTK 4.14 and libadwaita 1.5 (Ubuntu 24.04, Debian 13, Fedora 41 or later)." \
+	case " $failed " in *" brainatlas "*)
+		echo "Brain Atlas needs GTK 4.14 and libadwaita 1.5 (Ubuntu 24.04, Debian 13, Fedora 41 or later)." \
 			"On an older system, install Flatpak and run this again." >&2 ;;
 	esac
 	exit 1

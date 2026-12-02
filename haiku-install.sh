@@ -10,7 +10,10 @@ for p in "$here"/*.hpkg; do
 	name=$(echo "$file" | sed -E 's/-[0-9][^-]*-[0-9]+-[a-z0-9_]+\.hpkg$//')
 	# A copy of the same package already there has to go first, and the
 	# package daemon needs a moment between the two, or neither is activated.
+	# Brain Atlas was called Mindmap (package mindmap) before 1.1.
 	old=$(ls "$dest/$name"-[0-9]*.hpkg 2>/dev/null)
+	[ "$name" = brainatlas ] && old="$old $(ls "$dest"/mindmap-[0-9]*.hpkg 2>/dev/null)"
+	old=$(echo $old)
 	if [ -n "$old" ]; then
 		[ "$old" = "$dest/$file" ] && cmp -s "$p" "$old" && { echo "already installed: $file"; continue; }
 		rm -f $old
