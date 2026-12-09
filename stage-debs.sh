@@ -6,7 +6,8 @@
 set -e
 w=$1; arch=$2
 cd "$w"
-tcpu=$([ "$arch" = arm64 ] && echo aarch64 || echo x86_64)
+# Temino names its ARM tarball linux-arm64 from 0.4.0 on, linux-aarch64 before.
+tcpu=$([ "$arch" = arm64 ] && { ls temino-*-linux-arm64.tar.gz >/dev/null 2>&1 && echo arm64 || echo aarch64; } || echo x86_64)
 hcpu=$([ "$arch" = arm64 ] && echo arm64 || echo x86_64)
 maint="John Zheng <bluevisor@gmail.com>"
 mkdir -p debian && printf 'Source: x\n\nPackage: x\nArchitecture: any\n' > debian/control
