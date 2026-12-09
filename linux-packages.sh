@@ -1,8 +1,9 @@
 #!/bin/sh
 # Wraps the Linux release tarballs of Temino, Haiku Code and Kigo into .deb and
-# .rpm packages (their own release scripts only make tarballs):
+# .rpm packages (their own build scripts only make tarballs; each app's release
+# runs this and uploads its own packages):
 #   linux-packages.sh <work dir>
-# <work dir>/linux/ holds the release tarballs (see README.md); packages land in
+# <work dir>/linux/ holds those three release tarballs; packages land in
 # <work dir>/linux/out/, then each one is installed into clean Ubuntu 24.04,
 # Debian 13 and Fedora 41 containers and its binary checked for missing
 # libraries. Brain Atlas and Haiku Pinyin build their own (mindmap/linux/packages.sh,
@@ -37,14 +38,14 @@ for arch in arm64 amd64; do
 			export DEBIAN_FRONTEND=noninteractive
 			apt-get update -qq >/dev/null
 			apt-get install -y -qq /out/temino_*_$arch.deb /out/haikucode_*_$arch.deb /out/kigo_*_all.deb >/dev/null
-			! ldd /usr/bin/temino | grep 'not found'
+			if ldd /usr/bin/temino | grep 'not found'; then exit 1; fi
 			haikucode --version >/dev/null
 			python3 -c 'import sys; sys.path.insert(0, \"/usr/share/kigo\"); import gi; gi.require_version(\"Gtk\", \"3.0\"); from gi.repository import Gtk; import kigo.model'
 			echo '$image $arch: debs ok'"
 	done
 	docker run --rm --platform linux/$arch -v "$work/linux/out":/out:ro fedora:41 sh -ec "
 		dnf -q -y install /out/temino-*.$rpmarch.rpm /out/haikucode-*.$rpmarch.rpm /out/kigo-*.noarch.rpm >/dev/null 2>&1
-		! ldd /usr/bin/temino | grep 'not found'
+		if ldd /usr/bin/temino | grep 'not found'; then exit 1; fi
 		haikucode --version >/dev/null
 		python3 -c 'import sys; sys.path.insert(0, \"/usr/share/kigo\"); import gi; gi.require_version(\"Gtk\", \"3.0\"); from gi.repository import Gtk; import kigo.model'
 		echo 'fedora:41 $arch: rpms ok'"

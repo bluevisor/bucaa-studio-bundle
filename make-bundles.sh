@@ -1,6 +1,6 @@
 #!/bin/zsh
-# Builds the five "every app" bundles from the files gathered in <work dir>
-# (see README.md for what goes where):
+# Builds the five "every app" bundles from the files fetch-releases.sh (and
+# haiku-pinyin-rpms.sh) gathered in <work dir> (see README.md):
 #   make-bundles.sh <work dir> <date, e.g. 2026.12.01> [mac] [linux] [haiku]
 # Writes <work dir>/bundles/bucaa-studio-<date>-<os>-<cpu>.<ext>; the Mac DMG
 # is signed, notarized and stapled.
@@ -14,17 +14,19 @@ tools=${0:A:h}
 id="Developer ID Application: Zheng Zheng (CKGXYS3R8N)"
 out=$work/bundles; mkdir -p $out
 name=bucaa-studio-$date
+has() { (( $# )) } # a glob matched (null_glob: no match = no words)
 
 if (( ${parts[(I)mac]} )); then
 	stage=$work/bstage/mac; rm -rf $stage; mkdir -p $stage
 	x=$work/mac/x
-	for app in "/Applications/Brain Atlas.app" $work/mac/stage/temino/Temino.app $x/kigo-macos/Kigo.app \
+	for app in "$x/brainatlas/Brain Atlas.app" $x/temino/Temino.app $x/kigo/Kigo.app \
 		$x/iSay/iSay.app "$x/SaddleIsland/Saddle Island.app" $x/Portal/Portal.app; do
 		ditto "$app" "$stage/${app:t}" || exit 1
 	done
-	mkdir -p "$stage/For Intel Macs" && ditto $x/iSay-Intel/iSay.app "$stage/For Intel Macs/iSay.app"
-	ditto $work/mac/stage/haikucode "$stage/Haiku Code"
-	cp $work/in/HaikuPinyin-*.pkg "$stage/Install Haiku Pinyin.pkg"
+	mkdir -p "$stage/For Intel Macs" && ditto $x/iSay-Intel/iSay.app "$stage/For Intel Macs/iSay.app" || exit 1
+	[ -x $x/haikucode/haikucode ] && ditto $x/haikucode "$stage/Haiku Code" || exit 1
+	pkg=($work/mac/HaikuPinyin-[0-9]*.pkg(n))
+	(( $#pkg )) && cp $pkg[-1] "$stage/Install Haiku Pinyin.pkg" || exit 1
 	ln -s /Applications $stage/Applications
 	cat > "$stage/Read Me.txt" <<EOF
 Bucaa Studio apps, $date
@@ -56,12 +58,14 @@ if (( ${parts[(I)linux]} )); then
 		deb=$([ $cpu = arm64 ] && echo arm64 || echo amd64)
 		rpm=$([ $cpu = arm64 ] && echo aarch64 || echo x86_64)
 		d=$work/bstage/$name-linux-$cpu; rm -rf $d; mkdir -p $d/deb $d/rpm $d/flatpak
-		cp $work/upload/brainatlas/brainatlas_*_$deb.deb $work/linux/out/*_$deb.deb $work/linux/out/*_all.deb \
-			$work/in/*haiku-pinyin*_{$deb,all}.deb $d/deb/ || exit 1
-		cp $work/upload/brainatlas/brainatlas-*.$rpm.rpm $work/linux/out/*.{$rpm,noarch}.rpm \
-			$work/hp-rpm/{haiku-pinyin-data,ibus-haiku-pinyin,fcitx5-haiku-pinyin}-0*.{$rpm,noarch}.rpm $d/rpm/ 2>/dev/null
-		ls $d/rpm/*haiku-pinyin-data* >/dev/null || exit 1
-		cp $work/upload/brainatlas/brainatlas-*-linux-$cpu.flatpak $d/flatpak/ || exit 1
+		cp $work/linux/*_{$deb,all}.deb $d/deb/ && cp $work/linux/*.{$rpm,noarch}.rpm $d/rpm/ \
+			&& cp $work/linux/brainatlas-*-linux-$cpu.flatpak $d/flatpak/ || exit 1
+		for p in brainatlas temino kigo haikucode haiku-pinyin haiku-pinyin-data fcitx5-haiku-pinyin; do
+			has $d/deb/${p}_[0-9]*.deb || { echo "no $p .deb for $cpu"; exit 1; }
+		done
+		for p in brainatlas temino kigo haikucode haiku-pinyin-data ibus-haiku-pinyin fcitx5-haiku-pinyin; do
+			has $d/rpm/$p-[0-9]*.rpm || { echo "no $p .rpm for $cpu"; exit 1; }
+		done
 		install -m 755 $tools/linux-install.sh $d/install.sh
 		cat > $d/README.txt <<EOF
 Bucaa Studio apps for Linux ($cpu), $date:
@@ -83,7 +87,10 @@ fi
 if (( ${parts[(I)haiku]} )); then
 	for cpu in x86_64 arm64; do
 		d=$work/bstage/$name-haiku-$cpu; rm -rf $d; mkdir -p $d
-		cp $work/in/*-$cpu.hpkg $d/ || exit 1
+		cp $work/haiku/*-$cpu.hpkg $d/ || exit 1
+		for p in brainatlas temino kigo haikucode haiku_pinyin; do
+			has $d/$p-[0-9]*.hpkg || { echo "no $p .hpkg for $cpu"; exit 1; }
+		done
 		install -m 755 $tools/haiku-install.sh $d/install.sh
 		cat > $d/ReadMe.txt <<EOF
 Bucaa Studio apps for Haiku ($cpu), $date:

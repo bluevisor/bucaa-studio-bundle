@@ -16,22 +16,24 @@ Each app also has its own release; [bucaastudio.com](https://www.bucaastudio.com
 
 ## Making a bundle
 
-The scripts here build the bundles from the apps' published release files. A work folder holds:
+The bundles are made from the apps' published release files, so release the apps first. A work folder holds:
 
 ```
-mac/x/<release>/<App>.app   apps unpacked from each Mac release (DMG or zip)
-mac/stage/temino, haikucode  universal builds made by mac-universal.sh
-linux/                       Linux release tarballs (temino, haikucode, kigo)
-linux/out/                   .deb and .rpm made by linux-packages.sh
-hp-rpm/                      Haiku Pinyin .rpm (its own linux/rpm.sh, on fedora:41)
-in/                          every .hpkg, Haiku Pinyin's .deb and Mac .pkg
-upload/brainatlas/           Brain Atlas's release files (Mindmap before 1.1)
+mac/          each app's universal DMG, iSay.dmg + iSay-Intel.dmg, SaddleIsland.dmg,
+              Portal.zip, HaikuPinyin-<version>.pkg
+mac/x/<app>/  the contents of each, unpacked
+linux/        .deb, .rpm and Brain Atlas's .flatpak files
+haiku/        .hpkg files
+bundles/      the five bundle files
 ```
 
-1. `mac-universal.sh <work>`: merges per-CPU Mac builds (Temino, Haiku Code) into universal DMGs, and makes Kigo's DMG from its universal zip; signs, notarizes, staples.
-2. `linux-packages.sh <work>`: wraps the Linux tarballs into `.deb` (Ubuntu 24.04 container per CPU, dependencies from `dpkg-shlibdeps`) and `.rpm` (Fedora 41), then installs each into clean Ubuntu 24.04, Debian 13 and Fedora 41 containers.
-3. `make-bundles.sh <work> <date> [mac] [linux] [haiku]`: assembles the five files into `<work>/bundles/`.
-4. `gh release create v<date> -R bluevisor/bucaa-studio-bundle <work>/bundles/*`.
+1. `fetch-releases.sh <work>`: downloads those files from each app's latest release (gh signed in as bluevisor) and unpacks the Mac ones. It says which file a release lacks.
+2. `haiku-pinyin-rpms.sh <work>`: Haiku Pinyin's releases have no `.rpm`; this builds them from the release (its spec, source and data) on Fedora 41 for both CPUs and install-tests them.
+3. `make-bundles.sh <work> <date> [mac] [linux] [haiku]`: assembles the five files into `<work>/bundles/` and notarizes the Mac one.
+4. `test-linux-bundles.sh <work> <date>`: runs each Linux bundle's `install.sh` in clean Ubuntu 24.04, Debian 13 and Fedora 41 containers of its CPU and checks that every app is installed, finds its libraries and runs.
+5. `gh release create v<date> -R bluevisor/bucaa-studio-bundle <work>/bundles/*`.
+
+The other scripts are for the app releases themselves, which upload what they make: `mac-universal.sh <dir> [temino] [haikucode] [kigo]` makes a universal DMG from per-CPU DMGs (or Kigo's universal zip), and `linux-packages.sh <work>` wraps the Linux tarballs of Temino, Haiku Code and Kigo into `.deb` and `.rpm` (Ubuntu 24.04 container per CPU, dependencies from `dpkg-shlibdeps`; Fedora 41) and install-tests them. Both take the versions from the file names. If a release lacks its universal DMG or packages, make them with these and put them in the work folder.
 
 Notes:
 
